@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PawHaven | Pet adoption</title>
+<meta name="description" content="Explore pet profiles and follow your adoption application from the first hello to the day you bring your pet home. A student demonstration in Mogadishu.">
+<link rel="icon" href="/static/paw.svg"><link rel="stylesheet" href="/static/site.css">
+<script defer src="/static/app.js"></script>
+</head>
+<body>
+<header><div class="wrap bar">
+<a class="brand" href="#home"><img src="/static/paw.svg" alt="">PawHaven</a>
+<nav><a href="#browse">Find a pet</a><a href="#process">How it works</a><a href="#faq">FAQs</a></nav>
+<div class="right"><div id="account"></div><button class="menu" id="menu" aria-label="Open navigation" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button></div>
+</div></header>
+<main class="wrap">
+<div id="front">
+<section class="hero"><div class="wrap hero-inner">
+<img src="/static/hero.webp" fetchpriority="high" class="cover" alt="Corgi with a yellow bandana next to a fluffy tabby cat">
+<svg class="doodle" viewBox="0 0 100 100" aria-hidden="true"><path d="M34 82C31 62 1 37 13 19Q30 -1 48 40C79 -16 117 32 72 57Q49 71 34 82Z"/></svg>
+<div class="pitch">
+<h1>A little love.<br><span>A forever home.</span></h1>
+<p>Find a dog, cat or rabbit in Mogadishu and take the first step toward adoption.</p>
+<a class="btn" href="#browse"><img alt="" src="/static/paw.svg">Find a pet</a><a class="learn" href="#process">How it works</a></div><svg class="wave" viewBox="0 0 1440 56" preserveAspectRatio="none" aria-hidden="true"><path d="M0 28Q206 -5 478 29T986 30T1440 23V56H0Z"/></svg>
+</div>
+</section>
+<section id="browse">
+<div class="row"><h2>Meet the pets</h2><div id="filters"></div><button class="soft" id="more" aria-expanded="false" aria-controls="tools"><svg viewBox="0 0 24 24"><path d="M3 6h4m5 0h9M3 18h9m5 0h4"/><circle cx="9.5" cy="6" r="2.5"/><circle cx="14.5" cy="18" r="2.5"/></svg>Filters</button></div>
+<div class="toolbar" id="tools" hidden><label class="search"><svg viewBox="0 0 24 24"><circle cx="10.7" cy="10.7" r="7.6"/><path d="m16 16 6 6"/></svg><input id="q" type="search" placeholder="Search name, breed or district" aria-label="Search pets"></label>
+<select id="age" aria-label="Age"><option value="">All ages</option><option value="0">Under 1 year</option><option value="1">1–6 years</option><option value="2">7 years and up</option></select>
+<select id="sex" aria-label="Sex"><option value="">Any sex</option><option>Female</option><option>Male</option></select>
+<button id="reset" class="link">Reset</button></div>
+<div class="grid" id="catalog" aria-live="polite"><p>Loading pets…</p></div>
+<p class="muted" id="demo">Student project · Sample profiles use fictional details and AI-generated photos. Use test information when applying.</p>
+</section>
+<section id="process"><h2>How adoption works</h2>
+<div class="steps"><article><b>Find a match</b><p>Check each pet’s age, personality and care needs. Save your favorites to compare later.</p></article><article><b>Tell us about your home</b><p>Apply with your contact number and care plan. Follow the decision in My applications.</p></article><article><b>Meet your pet</b><p>After approval, book a visit in your dashboard. Staff confirm the adoption after handover.</p></article></div></section>
+<section id="faq"><h2>Common questions</h2>
+<details><summary>Can I browse without an account?</summary><p>Yes. You only need to sign in to save pets or submit and track applications.</p></details>
+<details><summary>What happens when a pet is reserved?</summary><p>An applicant has been approved. Other applications stay pending until handover. If that applicant withdraws, the pet becomes available again.</p></details>
+<details><summary>How do I schedule a visit?</summary><p>Open Dashboard, then Visits. Choose an approved application and select a time within the next 30 days. Slots run from 09:00 to 16:30 in Mogadishu. You can reschedule or cancel there.</p></details>
+<details><summary>Can I change my mind?</summary><p>Open My applications and withdraw before handover. You can apply again while the pet is available.</p></details>
+<details><summary>Is this a real shelter?</summary><p>This is a classroom demonstration. The sample pets are fictional. No real pickup, fee or animal transfer is arranged through the demo.</p></details>
+</section>
+</div>
+<section id="workspace" hidden></section>
+</main>
+<footer><div class="wrap">
+<div class="footerlinks">
+<div><a href="#home" class="brand"><img alt="" src="/static/paw.svg">PawHaven</a><p>Helping pets and people find each other in Mogadishu.</p></div>
+<div><strong>Explore</strong><a href="#browse">Find a pet</a><a href="#process">How adoption works</a><a href="#faq">Common questions</a></div>
+<div><strong>Your account</strong><a href="#dashboard">Dashboard</a><a href="#applications">Applications</a><a href="#visits">Visits</a></div>
+<div><strong>Visiting hours</strong><p>Daily by appointment<br>09:00 – 17:00 EAT</p><p>Mogadishu, Somalia</p></div>
+</div><div class="footnote"><span>© 2026 PawHaven</span><span>Student project · Demonstration only</span><a href="#home">Back to top</a></div></div></footer>
+<dialog aria-labelledby="dialogTitle"><button class="close" aria-label="Close">×</button><div id="panel"></div></dialog>
+<div id="toast" role="status" hidden></div>
+</body></html>

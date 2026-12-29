@@ -1,0 +1,86 @@
+import worker from './dist/server/index.js';
+import {DB} from './local-db.mjs';
+import {randomUUID,createHash} from 'node:crypto';
+import assert from 'node:assert/strict';
+const key=randomUUID(),password=randomUUID(),origin='https://example.test';
+const env={DB,SETUP_DIGEST:createHash('sha256').update(key).digest('hex')};
+const request=(action,user='',data={},source=origin)=>worker.fetch(new Request(origin+'/api/'+action+'/',{method:'POST',headers:{origin:source,'x-paw':'1','x-session':user},body:JSON.stringify(data)}),env);
+async function send(action,user='',d={},status=200){
+ const result=await request(action,user,d),body=await result.json();
+ assert.equal(result.status,status,action+' '+(body.error||''));return body;
+}
+const state=u=>send('state',u);
+const register=async name=>(await send('register','',{name,password,email:name+'@example.org',role:'manager'})).token;
+assert.equal((await state()).pets.length,9);
+assert.equal((await request('register','',{},'https://bad.example')).status,403);
+await send('setup','',{name:'Manager',email:'manager@example.org',password,key:'wrong'},403);
+const manager=(await send('setup','',{name:'Manager',email:'manager@example.org',password,key})).token;
+await send('setup','',{name:'Manager',email:'manager2@example.org',password,key},409);
+const adopter=await register('adopter'),other=await register('other'),staff=await register('worker');
+assert.equal((await state(adopter)).user.role,'adopter');
+const promote={id:(await state(staff)).user.id,role:'staff'};
+await send('role',adopter,promote,403);
+await send('role',manager,promote);
+await send('role',staff,promote,403);
+assert.equal((await state(staff)).people.length,0);
+await send('save',adopter,{id:1});
+assert.ok((await state(adopter)).pets[0].saved);
+assert.ok(!(await state(other)).pets[0].saved);
+await send('unsave',adopter,{id:1});
+const d={id:1,reason:'A safe home to live in.',phone:'+12025550123',home:'House'};
+await send('apply','',d,401);
+await send('apply',staff,d,403);
+await send('apply',adopter,d);
+await send('apply',adopter,d,409);
+await send('apply',other,d);
+assert.equal((await state()).apps.length,0);
+assert.equal((await state(other)).apps.length,1);
+assert.equal((await state(staff)).apps.length,2);
+const decision={id:1,note:'Meeting at reception'};
+await send('approve',other,decision,403);
+await send('withdraw',other,decision,409);
+await send('hide',staff,{id:1},409);
+await send('approve',staff,decision);
+assert.equal((await state()).pets[0].status,'Reserved');
+await send('approve',manager,{...decision,id:2},409);
+await send('withdraw',adopter,{id:1});
+await send('apply',adopter,d);
+await send('approve',manager,{...decision,id:2});
+await send('complete',staff,{id:2});
+assert.equal((await state(other)).apps[0].status,'Adopted');
+assert.equal((await state(adopter)).apps[0].status,'Declined');
+await send('apply',adopter,d,409);
+await send('hide',adopter,{id:2},403);
+await send('hide',staff,{id:2});
+assert.equal((await state()).pets.length,8);
+await send('restore',staff,{id:2});
+const profile={...d,months:7,area:'Hodan',name:'Paws',species:'Cat',breed:'Test',sex:'Male',story:'Playful',photo:'data:image/jpeg;base64,/9j/2Q=='};
+await send('add',staff,profile);
+await send('edit',staff,{...profile,id:10,name:'Coco'});
+assert.equal((await state()).pets[0].name,'Coco');
+await send('logout',staff);
+assert.equal((await state(staff)).user,null);
+const user=(await send('login','',{email:'worker@example.org',password})).token;
+assert.equal((await state(user)).user.role,'staff');
+console.log('Worker checks passed: setup, sessions, permissions, listings, favorites, private applications, withdrawal, exclusive approval, handover.');
+
+
+for(const [who,id] of [[adopter,2],[other,3]]){
+ await send('apply',who,{...d,id});
+ await send('approve',user,{...decision,id:id+2});
+}
+const day=new Date(Date.now()+2*86400000).toISOString().slice(0,10),visit=day+'T09:30';
+await send('book',adopter,{id:4,visit:day+'T19:00'},400);
+await send('book',adopter,{id:4,visit:'2020-01-01T11:00'},400);
+await send('book',other,{id:4,visit},409);
+await send('book',adopter,{id:4,visit});
+await send('book',other,{id:5,visit},409);
+await send('book',manager,{id:4,previous:visit,visit:day+'T10:00'});
+await send('book',other,{id:5,visit});
+await send('unbook',other,{id:5,previous:visit});
+assert.equal((await state(other)).apps.find(x=>x.id===5).status,'Approved');
+assert.equal((await state(other)).apps.find(x=>x.id===5).visit,null);
+await send('withdraw',adopter,{id:4});
+assert.equal((await state(adopter)).apps.find(x=>x.id===4).visit,null);
+console.log('Visit tests passed: access, hours, overlap, rescheduling, cancellation and withdrawal.');
+

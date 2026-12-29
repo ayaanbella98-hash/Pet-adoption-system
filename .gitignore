@@ -1,0 +1,9 @@
+dist/
+site.tar.gz
+__pycache__/
+.env
+.venv/
+*.sqlite3*
+node_modules/
+.local-key
+*.pyc

@@ -1,0 +1,1 @@
+{"name":"pawhaven","type":"module","private":true,"scripts":{"dev":"node preview.mjs","build":"node build.mjs","test":"node build.mjs && node verify.mjs"}}
